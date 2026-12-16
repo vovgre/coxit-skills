@@ -1,13 +1,10 @@
 /* Tailwind v4: import after tokens.css.
-   @import "tailwindcss"; @import "./tokens.css"; @import "./tailwind-v4.css";
+   @import "tailwindcss"; @import "./tokens.css" layer(base); @import "./tailwind-v4.css";
    Gives utilities like bg-surface, text-text-2, border-border, text-accent-text,
-   rounded-lg, font-mono — all bound to the COXIT tokens, so dark mode works
+   rounded-lg, font-mono – all bound to the COXIT tokens, so dark mode works
    by switching data-theme on <html>. */
 
 @theme inline {
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
@@ -33,11 +30,6 @@
   --color-bad: var(--bad);     --color-bad-tint: var(--bad-tint);
   --color-info: var(--info);   --color-info-tint: var(--info-tint);
 
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
-
   --color-on-flame: var(--on-flame);
   --color-ink: var(--ink);
   --color-ink-surface: var(--ink-surface);
@@ -45,12 +37,24 @@
   --color-ink-text-2: var(--ink-text-2);
   --color-ink-text-3: var(--ink-text-3);
   --color-ink-border: var(--ink-border);
+}
 
+/* tokens.css supplies these values. Register the utilities without
+   emitting circular variable definitions into the compiled stylesheet. */
+@theme reference inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
   --shadow-pop: var(--shadow-pop);
 }
 
-/* Gradients aren't theme colors in v4; use them as arbitrary values:
+/* Use the bright gradient for decoration. With a white label, choose bg-flame-control.
+   Decorative gradients as arbitrary values:
    bg-[image:var(--gradient-flame)]  hover:bg-[image:var(--gradient-flame-hover)]
    or these utilities: */
 @utility bg-flame { background-image: var(--gradient-flame); }
+@utility bg-flame-control { background-image: var(--gradient-flame-control); }
 @utility bg-corona { background-image: var(--gradient-corona); }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check dimensions before quoting · Operations memo</title>
+  <link rel="stylesheet" href="type.css">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body { font-weight: 450; letter-spacing: -.015em; }
+    main { width: min(91%, 1420px); margin: 0 auto; padding: 2.5vw 0 2vw; }
+    header, footer, figcaption, .group-caption, .print { display:flex; align-items:center; justify-content:space-between; }
+    header img { width: 96px; height:auto; }
+    .mast { flex: 1; text-align:center; font-size: 17px; font-weight:500; }
+    .print { justify-content:center; gap:9px; min-height:42px; padding:0 12px; color:inherit; border:0; background:none; font:500 15px var(--font-sans); cursor:pointer; }
+    .print:hover { text-decoration:underline; text-underline-offset:4px; }
+    .opening, .test { display:grid; grid-template-columns: 7.2fr 4.8fr; }
+    .opening { margin:clamp(54px,5.3vw,96px) 0 clamp(40px,4vw,85px); align-items:end; }
+    h1 { font-size:clamp(46px, 5.67vw, 90px); line-height:1; font-weight:490; letter-spacing:-.038em; }
+    h1 span { display:block; }
+    .finding { max-width:32ch; padding:0 12px 4px 0; font-size:clamp(20px,1.8vw,28px); line-height:1.28; letter-spacing:-.03em; text-wrap:pretty; }
+    figure { margin:0; }
+    figcaption, footer { font:400 13px/1.35 var(--font-mono); letter-spacing:0; color:var(--text-2); }
+    figcaption { margin-bottom:15px; }
+    .groups { --space:clamp(6px, .7vw, 12px); display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--space); }
+    .group { display:grid; grid-template-columns:subgrid; grid-column:span var(--count); }
+    .marks, .group-caption { grid-column:1 / -1; }
+    .marks { display:grid; grid-template-columns:subgrid; }
+    .marks i { border-radius:50%; aspect-ratio:1; background:var(--ink); }
+    .size { --count:7; }
+    .revision { --count:3; }
+    .unit { --count:2; }
+    .size i { background:radial-gradient(ellipse 104% 270% at 0% 100%, #F89F3F, #F08B21 14%, #E66B01 55%, #CC3C20) 0 0/770% 100%; }
+    .size i:nth-child(2) { background-position:16.67% 0; }
+    .size i:nth-child(3) { background-position:33.33% 0; }
+    .size i:nth-child(4) { background-position:50% 0; }
+    .size i:nth-child(5) { background-position:66.67% 0; }
+    .size i:nth-child(6) { background-position:83.33% 0; }
+    .size i:nth-child(7) { background-position:100% 0; }
+    .revision i { background:var(--silicon-cloud); }
+    .group-caption { justify-content:flex-start; margin-top:17px; border-top:1px solid var(--ink); padding-top:11px; gap:8px; align-items:baseline; font-size:clamp(14px,1.3vw,20px); font-weight:500; letter-spacing:-.02em; }
+    .group-caption b { order:-1; font-weight:570; font-size:1.16em; font-variant-numeric:tabular-nums; }
+    .test { margin:clamp(40px,5.25vw,90px) 0 3vw; border-top:1px solid var(--border-strong); padding-top:20px; align-items:baseline; }
+    h2 { font-size:clamp(24px, 2.55vw, 38px); line-height:1.1; letter-spacing:-.035em; font-weight:485; }
+    .test p { font-size:clamp(16px,1.29vw,20px); line-height:1.42; max-width:50ch; }
+    footer { flex-wrap:wrap; gap:8px 20px; font-size:12px; }
+    @media screen and (max-width:980px) {
+      .opening { grid-template-columns:1fr; gap:25px; }
+      h1 { font-size:clamp(56px,8.75vw,85px); }
+      .finding { max-width:41ch; }
+      .test { grid-template-columns:1fr 1.5fr; gap:20px; }
+      .group-caption { flex-wrap:wrap; align-content:start; }
+    }
+    @media screen and (max-width:670px) {
+      main { width:89%; padding:19px 0 25px; }
+      header img { width:64px; }
+      .mast { font-size:14px; }
+      .print { padding:0; gap:5px; font-size:13px; }
+      .opening { margin:43px 0 34px; gap:22px; }
+      h1 { font-size:9.3vw; line-height:1.03; }
+      .finding { font-size:18px; }
+      .groups { grid-template-columns:repeat(7,minmax(0,1fr)); row-gap:23px; }
+      .revision { grid-column:1 / span 4; }
+      .unit { grid-column:5 / span 3; }
+      .group-caption { letter-spacing:-.03em; }
+      .group-caption { margin-top:10px; padding-top:6px; justify-content:start; gap:6px; font-size:clamp(11px,3.3vw,15px); }
+      .group-caption b { order:-1; }
+      figcaption,footer { font-size:11px; }
+      .test { grid-template-columns:1fr; margin:38px 0 32px; padding-top:16px; gap:13px; }
+    }
+    @media print {
+      @page { margin:16mm; }
+      body { background:white; print-color-adjust:exact; }
+      main { width:100%; margin:0; padding:0; }
+      .mast { text-align:right; font-size:12pt; }
+      .print { display:none; }
+      .opening { margin:23mm 0 15mm; grid-template-columns:1fr; gap:9mm; }
+      h1 { font-size:46pt; }
+      .finding { max-width:38ch; font-size:16pt; }
+      .groups { --space:1.2mm; }
+      .group-caption { font-size:10pt; gap:4px; flex-wrap:wrap; align-content:start; }
+      .test { margin:22mm 0 17mm; grid-template-columns:2fr 3fr; gap:16px; }
+      .test p { font-size:12pt; }
+      h2 { font-size:21pt; }
+      figcaption,footer { font-size:8pt; }
+      figure,.test { break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo-on-light.svg" alt="COXIT" width="96" height="29">
+    <span class="mast">Operations memo</span>
+    <button class="print" type="button" onclick="window.print()">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M5 6V2h10v4M5 14H2V6h16v8h-3M5 11h10v7H5zM14 8.5h2"/></svg> Print
+    </button>
+  </header>
+  <div class="opening">
+    <h1>Check dimensions <span>before quoting.</span></h1>
+    <p class="finding">We reviewed 48 quotes this month. Of the 12 that needed rework, seven were missing dimensions.</p>
+  </div>
+  <figure>
+    <figcaption><span>Why quotes came back</span><span>1 dot per quote</span></figcaption>
+    <div class="groups">
+      <div class="group size">
+        <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="group-caption"><span>Missing dimensions</span><b>7</b></div>
+      </div>
+      <div class="group revision">
+        <div class="marks" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="group-caption"><span>Outdated drawings</span><b>3</b></div>
+      </div>
+      <div class="group unit">
+        <div class="marks" aria-hidden="true"><i></i><i></i></div>
+        <div class="group-caption"><span>Wrong units</span><b>2</b></div>
+      </div>
+    </div>
+  </figure>
+  <section class="test">
+    <h2>Next week’s test</h2>
+    <p>Have the estimating lead check dimensions on the next 20 quotes before they go out. Record what the check catches and which quotes still come back.</p>
+  </section>
+  <footer><span>Sample data from a monthly quote review</span><span>Time and cost were not measured.</span></footer>
+</main>
+</body>
+</html>

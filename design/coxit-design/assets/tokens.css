@@ -1,34 +1,29 @@
-/* COXIT design tokens — source of truth.
-   Derived from coxit.co (2026) and COXIT client decks.
-   Light is the default for product UI. Dark mirrors the marketing site.
+/* Optional COXIT palette and base styles for new surfaces.
+   In an existing product, map the relevant roles into its own system.
+   The page scale, radii, canvas and accents can change with the brief.
 
-   Fonts (pick one way to load them):
-   - npm:    npm i @fontsource-variable/mona-sans @fontsource/dm-mono
-             import "@fontsource-variable/mona-sans"; import "@fontsource/dm-mono/400.css"; import "@fontsource/dm-mono/500.css";
-   - CDN:    <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-   The site's mono is PP Neue Montreal Mono (licensed). Use it only if the
-   project already has the files; DM Mono is the free stand-in. */
+   For offline examples, keep type.css and fonts/ together.
+   For an app, use its own font pipeline. PP Neue Montreal Mono belongs
+   in projects with the appropriate files. Keep the system mono fallback. */
 
 :root {
   /* ── Type ─────────────────────────────────────────────── */
   --font-sans: "Mona Sans", "Mona Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "PP Neue Montreal Mono", "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Scale taken from coxit.co: 64px section titles, 24px card titles,
-     16px body and mono labels, 13px table headers. Apps use the same
-     numbers, just fewer of the big ones. */
-  --text-xs: 0.75rem;    /* 12 — fine print, chart ticks */
-  --text-sm: 0.8125rem;  /* 13 — mono table headers, meta */
-  --text-base: 0.9375rem;/* 15 — dense app text (tables, nav) */
-  --text-md: 1rem;       /* 16 — body, inputs, mono labels (site default) */
-  --text-lg: 1.25rem;    /* 20 — panel titles */
-  --text-xl: 1.5rem;     /* 24 — card titles (site h3) */
-  --text-2xl: 2.5rem;    /* 40 — app page titles, key metrics */
-  --text-3xl: 3rem;      /* 48 — hero metrics, hero titles in apps */
-  --text-4xl: 4rem;      /* 64 — site section titles, report covers */
+  /* Choose a scale for the reading distance and density of the work. */
+  --text-xs: 0.75rem;    /* 12 – fine print, chart ticks */
+  --text-sm: 0.8125rem;  /* 13 – mono table headers, meta */
+  --text-base: 0.9375rem;/* 15 – dense app text (tables, nav) */
+  --text-md: 1rem;       /* 16 – body, inputs, mono labels (site default) */
+  --text-lg: 1.25rem;    /* 20 – panel titles */
+  --text-xl: 1.5rem;     /* 24 – card titles (site h3) */
+  --text-2xl: 2.5rem;    /* 40 – app page titles, key metrics */
+  --text-3xl: 3rem;      /* 48 – hero metrics, hero titles in apps */
+  --text-4xl: 4rem;      /* 64 – site section titles, report covers */
 
   --weight-regular: 400;
-  --weight-medium: 500;  /* every heading on the site is 500 */
+  --weight-medium: 500;  /* headings and emphasis */
   --weight-semibold: 600;/* buttons on gradient, rare emphasis */
 
   --leading-display: 1;  /* 48px+ */
@@ -62,7 +57,7 @@
   --topbar-h: 56px;
   --content-max: 1280px;
   --reading-max: 720px;
-  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-text);
 
   /* ── Ink: always-dark surfaces inside a light app (hero band, nav pill, viewer toolbar) ── */
   --ink: #0D0D0D;
@@ -71,41 +66,53 @@
   --ink-text-2: #C2B7B0;     /* the site's headline color on dark */
   --ink-text-3: #8A8A8A;
   --ink-border: rgba(255, 255, 255, 0.12);
-  --on-flame: #FFFFFF;       /* text on --gradient-flame, weight 600 */
+  --on-flame: #FFFFFF;       /* for the darker control gradient below */
 
-  /* ── Signature gradients (from coxit.co) ───────────────── */
-  /* Primary button: red-orange at the top-right, warm orange at the bottom-left. */
+  /* Brandbook, p. 6. Preserve the stops. The radius and position
+     depend on the object or surface being lit. */
+  --midnight-code: #0D0D0D;
+  --flame-orange: #E66B01;
+  --silicon-cloud: #C2B7B0;
+  --warm-sand: #EEE8E5;
+  --pure-white: #FFFFFF;
+  --sunset-ember: radial-gradient(ellipse at 70% 100%, #CCBCA2, #F08B21 23%, #CC3C20 52%, #0D0D0D);
+  --molten-glow: radial-gradient(ellipse at 50% 50%, #121212, #2F1814 26%, #CC3C20 49%, #F08B21);
+
+  /* Optional website treatments */
+  /* The bright website gradient is for decoration. For a white label, use the control pair. */
+  --gradient-flame-control: radial-gradient(140% 180% at 100% 0%, #A52D14, #BA4500 48%, #B24D00);
+  --gradient-flame-control-hover: radial-gradient(140% 180% at 100% 0%, #842411, #9C3A00 48%, #A44000);
   --gradient-flame: radial-gradient(140% 180% at 100% 0%, #CC3C20 0%, #E66B01 48%, #F08B21 100%);
   --gradient-flame-hover: radial-gradient(140% 180% at 100% 0%, #B8341B 0%, #D66200 48%, #E88019 100%);
-  /* Eclipse corona: the hero video / footer glow. Only on dark surfaces, one per screen. */
+  /* Eclipse corona: the hero video / footer glow. An optional detail on dark surfaces. */
   --gradient-corona: radial-gradient(70% 120% at 100% 100%, rgba(255,182,63,.55) 0%, rgba(240,139,33,.45) 18%, rgba(204,60,32,.35) 38%, rgba(47,24,20,.5) 60%, rgba(13,13,13,0) 80%);
 }
 
 /* ── Light (default) ─────────────────────────────────────── */
 :root, [data-theme="light"] {
-  --bg: #EEE8E5;              /* page canvas — the warm COXIT beige */
+  --bg: #EEE8E5;              /* page canvas – the warm COXIT beige */
   --surface: #F7F4F2;         /* panels, cards, tables */
   --surface-raised: #FFFFFF;  /* inputs, menus, popovers, modals */
   --surface-sunken: #E6DFDB;  /* wells, code, drop zones */
 
   --text: #0D0D0D;
-  --text-2: #4C4C4C;          /* secondary text — 7:1 */
-  --text-3: #6B6762;          /* meta, captions — lowest for readable text, 5:1 */
+  --text-2: #4C4C4C;          /* secondary text */
+  --text-3: #605B58;          /* captions on warm surfaces */
   --text-disabled: #8A8A8A;   /* disabled + decorative only, fails AA */
 
   --border: rgba(13, 13, 13, 0.16);
   --border-subtle: rgba(13, 13, 13, 0.08);
   --border-strong: rgba(13, 13, 13, 0.28);
 
-  --accent: #E66B01;          /* Flame. Fills, bars, focus, the one thing to look at */
+  --accent: #E66B01;          /* Flame. graphic accent */
   --accent-hover: #CC5A00;
   --accent-pressed: #B84A00;
-  --accent-text: #B84A00;     /* orange as TEXT on light bg (#E66B01 text fails contrast) */
-  --on-accent: #0D0D0D;       /* text on FLAT orange (badges, small fills). Buttons use --gradient-flame + --on-flame */
+  --accent-text: #A44000;     /* orange as TEXT on light bg (#E66B01 text fails contrast) */
+  --on-accent: #0D0D0D;       /* text on solid orange */
   --accent-tint: rgba(230, 107, 1, 0.10);
 
   --good: #2B6B47;  --good-tint: rgba(43, 107, 71, 0.10);
-  --warn: #8A5A12;  --warn-tint: rgba(138, 90, 18, 0.10);
+  --warn: #80500D;  --warn-tint: rgba(138, 90, 18, 0.10);
   --bad:  #A13A2A;  --bad-tint:  rgba(161, 58, 42, 0.10);
   --info: #005F75;  --info-tint: rgba(0, 95, 117, 0.10);
 
@@ -167,9 +174,10 @@ h1, h2, h3, h4 {
 }
 p { margin: 0; text-wrap: pretty; }
 a { color: var(--accent-text); text-underline-offset: 2px; }
-:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--focus-ring); }
+@media (forced-colors: active) { :focus-visible { outline-color: Highlight; } }
 .num, td.num { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; }
 }

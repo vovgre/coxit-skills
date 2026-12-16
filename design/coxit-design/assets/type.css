@@ -1,0 +1,10 @@
+/* Pair with fonts/MonaSans.ttf and its OFL.txt for portable examples.
+   An existing application can keep its own font loading. */
+@font-face {
+  font-family: "Mona Sans";
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/MonaSans.ttf") format("truetype");
+}

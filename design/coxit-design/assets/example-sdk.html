@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cabinet count · COXIT Drawing SDK</title>
+  <link rel="stylesheet" href="type.css">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body { font-weight:440; letter-spacing:-.014em; }
+    main { --pad:clamp(28px,4.4vw,85px); max-width:1920px; margin:auto; min-height:100svh; padding:0 var(--pad); display:flex; flex-direction:column; }
+    header, .logo, .page, .bottom, .actions, .status, .nav, button { display:flex; gap:16px; align-items:center; }
+    header, .bottom { justify-content:space-between; }
+    header { padding:clamp(24px, 3.9vh,48px) 0 0; z-index:1; }
+    .logo { font-size:18px; font-weight:485; letter-spacing:-.02em; }
+    .logo img { width:88px; height:auto; }
+    .logo span { border-left:1px solid #ffffff4d; padding-left:16px; }
+    .page, .status, .kicker, pre, code, .notice { font:400 14px/1.5 var(--font-mono); letter-spacing:0; }
+    .page { gap:10px; color:var(--ink-text-2); }
+    .page b { color:#fff; font-weight:500; margin-left:14px; }
+    .content { flex:1; position:relative; display:grid; grid-template-columns:38% 62%; align-items:center; }
+    .explain { position:relative; padding:60px 0 30px; z-index:1; }
+    h1 { font-size:clamp(75px,7.75vw,137px); font-weight:475; letter-spacing:-.047em; line-height:.97; }
+    h1 b { font-weight:inherit; }
+    h1 span { color:var(--silicon-cloud); }
+    .snippet { margin:clamp(42px,4vw,74px) 0 28px; }
+    .kicker { color:var(--accent); margin:0 0 14px; }
+    pre { font-size:clamp(14px,1.08vw,18px); line-height:1.75; margin:0; color:white; white-space:pre-wrap; overflow-wrap:anywhere; }
+    pre i { font-style:normal; color:var(--silicon-cloud); }
+    pre span { color:#ffac59; }
+    button { font:500 15px/1.2 var(--font-sans); color:#fff; background:transparent; border:0; padding:0; min-height:44px; cursor:pointer; gap:9px; justify-content:center; }
+    button:hover { color:var(--silicon-cloud); }
+    .actions { gap:24px; flex-wrap:wrap; }
+    #run { background:var(--warm-sand); color:var(--ink); border-radius:60px; padding:0 23px; height:50px; font-size:16px; }
+    #run:hover { background:#fff; }
+    #copy { color:var(--silicon-cloud); }
+    #copy:hover { color:white; }
+    .reply { margin-bottom:30px; }
+    #answer { font-size:clamp(14px,1.08vw,18px); line-height:1.55; margin:0; }
+    #answer code { color:#ffac59; }
+    #exhibit { min-width:0; position:relative; }
+    #drawing { display:block; width:107%; max-height:calc(100svh - 142px); min-height:515px; margin-left:-6%; overflow:visible; }
+    svg { flex:none; }
+    #drawing text { font:500 13px var(--font-mono); fill:var(--silicon-cloud); text-anchor:middle; }
+    #drawing .thin { stroke-width:.9px; }
+    .cab { cursor:pointer; transition:transform .28s cubic-bezier(.15,.55,.3,1); }
+    .cab .accent { opacity:0; transition:opacity .22s; }
+    .cab.active .accent { opacity:1; }
+    .cab.active .detail { stroke:#331d16; }
+    .cab:hover .accent { opacity:.78; }
+    .cab.active { transform:translate(-18px,16px); }
+    .pin { opacity:0; pointer-events:none; }
+    .revealed .pin { opacity:1; transition:opacity .17s ease var(--delay), transform .28s cubic-bezier(.15,.55,.3,1); }
+    .pin circle { fill:var(--flame-orange); stroke:var(--ink); stroke-width:1.25; }
+    .pin text { fill:#0d0d0d !important; font-size:12px !important; font-weight:650 !important; }
+    .pin.current circle { fill:white; }
+    .pin.current { transform:translate(-18px,16px); }
+    .pin { transition:transform .28s cubic-bezier(.15,.55,.3,1); }
+    .bottom { padding-bottom:clamp(22px,3.8vh,48px); z-index:2; }
+    .notice { font-size:12px; color:#b5aba6; }
+    .status { gap:27px; }
+    .status .where { color:var(--silicon-cloud); }
+    .where b { color:white; font-weight:400; margin-right:10px; }
+    .nav { gap:6px; }
+    .nav button { width:44px; border:1px solid #696461; border-radius:50%; }
+    .nav button:hover { color:#fff; border-color:white; }
+    @media (max-width:1120px) and (min-width:901px) {
+      main { --pad:32px; }
+      #drawing { margin-left:-2%; width:104%; }
+      .snippet { margin-top:35px; }
+      h1 { font-size:7.8vw; }
+      .bottom { gap:14px; }
+      .status { gap:12px; }
+    }
+    @media (max-width:900px) {
+      main { --pad:clamp(18px,5vw,41px); max-width:710px; }
+      .content { display:contents; }
+      header { padding:23px 0 0; }
+      .logo { gap:10px; font-size:15px; }
+      .logo span { padding-left:10px; }
+      .logo img { width:67px; }
+      .page { font-size:12px; }
+      .page b { display:none; }
+      .explain { display:contents; }
+      h1 { order:1; margin:42px 0 6px; font-size:clamp(34px,9.7vw,72px); letter-spacing:-.045em; }
+      h1 br { display:none; }
+      #exhibit { order:2; }
+      #drawing { min-height:unset; max-height:60svh; width:101%; margin:0; }
+      .bottom { display:contents; }
+      .status { order:3; justify-content:space-between; font-size:12px; gap:6px; border-bottom:1px solid var(--ink-border); padding-bottom:12px; }
+      .snippet { order:4; margin:24px 0 20px; }
+      .actions { order:6; }
+      .reply { order:5; margin-bottom:22px; }
+      .notice { order:7; padding:14px 0 24px; }
+      pre, #answer code { font-size:clamp(11.5px,3.5vw,16px); }
+      .kicker { font-size:12px; margin-bottom:11px; }
+      .actions { gap:16px; }
+      #run { min-width:0; font-size:14px; padding:0 15px; height:46px; }
+      .where b { margin-right:5px; }
+    }
+    @media (max-width:380px) {
+      .logo { gap:7px; font-size:14px; }
+      .page svg { display:none; }
+      .page { font-size:11px; }
+      .actions { gap:12px; }
+      #copy { font-size:13px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo"><img src="logo-on-dark.svg" width="88" height="27" alt="COXIT"><span>Drawing SDK</span></div>
+    <span class="page"><svg aria-hidden="true" viewBox="0 0 20 24" fill="none" stroke="currentColor" width="16" height="20" stroke-width="1.5"><path d="M2 1h10l6 6v16H2zM12 1v6h6M5 13h10M5 17h7"/></svg>kitchen.pdf <b>A-301</b></span>
+  </header>
+  <div class="content">
+    <section class="explain" aria-label="Python sample">
+      <h1><b id="total">18</b> <br><span>cabinets.</span></h1>
+      <div class="snippet">
+        <p class="kicker">Python example</p>
+        <pre id="code"><i>from</i> planreader <i>import</i> read
+read(<span>"kitchen.pdf"</span>, target=<span>"cabinet"</span>)</pre>
+      </div>
+      <div class="reply">
+        <p class="kicker">Sample result</p>
+        <p id="answer"><code>{"sheet":"A-301","count":18}</code></p>
+      </div>
+      <div class="actions">
+        <button id="run" type="button" aria-controls="drawing"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 1 4 15M12 1l-2 14M1 5h14M1 11h14"/></svg><span>Show numbers</span></button>
+        <button id="copy" type="button"><svg aria-hidden="true" width="17" height="18" viewBox="0 0 17 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="5" width="11" height="12" rx="1.2"/><path d="M5 3V1h11v12h-2"/></svg><span aria-live="polite">Copy code</span></button>
+      </div>
+    </section>
+    <div id="exhibit">
+      <svg id="drawing" viewBox="-200 -398 850 824" role="img" aria-labelledby="illustration">
+        <title id="illustration">Kitchen on A-301, shown in axonometric view. Use the previous and next buttons to inspect the units.</title>
+        <defs>
+          <linearGradient id="warm" x1="0" x2="1" y1=".9" y2=".1" gradientUnits="objectBoundingBox">
+            <stop stop-color="#CC3C20"/>
+            <stop offset=".63" stop-color="#E66B01"/>
+            <stop offset="1" stop-color="#F08B21"/>
+          </linearGradient>
+          <linearGradient id="walltop" x1="1" x2="0" y1=".8" y2=".3">
+            <stop stop-color="#393632"/><stop offset="1" stop-color="#504B46"/>
+          </linearGradient>
+          <pattern id="slash" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#211f1d"/><path d="M0 5L5 0" fill="none" stroke="#958d84" stroke-width=".65"/></pattern>
+          <pattern id="slim" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#211f1d"/><path d="M.6 0v3" fill="none" stroke="#6b635b" stroke-width=".55"/></pattern>
+        </defs>
+        <g id="scene" fill="none" stroke="#c2b7b0" stroke-linejoin="round" stroke-linecap="round"></g>
+        <g id="pins"></g>
+      </svg>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="notice">Illustrative data and code for a fictional SDK.</div>
+    <div class="status">
+      <div class="where" aria-live="polite"><b id="index">04</b><span id="item">Wall cabinet</span></div>
+      <div class="nav" role="group" aria-label="Inspect cabinets">
+        <button type="button" aria-label="Previous cabinet" id="prev"><svg aria-hidden="true" viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M20 11H2m8-8-8 8 8 8"/></svg></button>
+        <button type="button" aria-label="Next cabinet" id="next"><svg aria-hidden="true" viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M2 11h18m-8-8 8 8-8 8"/></svg></button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const el = id => document.getElementById(id)
+  const units = []
+  const svg = (parent, tag, props, text) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg",tag)
+    for (const [k,v] of Object.entries(props)) node.setAttribute(k,v)
+    if (text) node.textContent=text
+    parent.append(node)
+    return node
+  }
+  const view = ([x,y,z]) => [1.32*x - y, .535*x + .79*y - 1.38*z].map(n=>Number(n.toFixed(2)))
+  const shape = (g,points,fill,props={}) => svg(g,'polygon',{ points:points.map(view).join(' '),fill,...props })
+  const line = (g,points,props={}) => svg(g,'polyline',{points:points.map(view).join(' '),fill:'none',...props})
+  const horizontal = (x,y,z,w,d) => [[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]]
+  const face = (x,y,z,w,h) => [[x,y,z],[x+w,y,z],[x+w,y,z+h],[x,y,z+h]]
+  const box = (g,x,y,z,w,d,h,colors) => {
+    const [front='#181715',side='#23211f',top='url(#walltop)']=colors||[]
+    shape(g,[[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],side)
+    shape(g,face(x,y+d,z,w,h),front)
+    shape(g,horizontal(x,y,z+h,w,d),top)
+  }
+  const scene=el('scene')
+  const base=svg(scene,'g',{stroke:'#68645f','stroke-width':.85})
+  const dims=svg(scene,'g',{stroke:'#918781','stroke-width':.8})
+  function dimension(a,b,label) {
+    const [x,y]=view(a),[u,v]=view(b),angle=Math.atan2(v-y,u-x)*180/Math.PI
+    line(dims,[a,b])
+    for(const [a,b] of [[x,y],[u,v]])svg(dims,'path',{d:'M'+(a-4)+' '+(b+4)+'l8 -8',stroke:'#c2b7b0','stroke-width':1.2})
+    svg(dims,'text',{transform:'translate('+(x+u)/2+' '+(y+v)/2+') rotate('+angle+')',y:-8,stroke:'none'},label+' mm')
+  }
+  for(const x of [0,60,120,180,240,300,360,420]) {
+    line(base,[[x,-10,0],[x,145,0]],{'stroke-dasharray':'3 5'})
+    line(base,[[x,-4,128],[x,-4,255]],{'stroke-dasharray':'3 5'})
+  }
+  for(const y of [0,60,101,142,183,224,267]){
+    line(base,[[-25,y,0],[446,y,0]],{'stroke-dasharray':'3 6'})
+  }
+  for(const x of [90,150,210,270,330])line(base,[[x,147,0],[x,286,0]],{'stroke-dasharray':'4 5'})
+  for(const x of [0,420])line(base,[[x,2,230],[x,2,270]])
+  dimension([0,2,259],[420,2,259],'4 200')
+  dimension([90,274,0],[330,274,0],'2 400')
+  dimension([460,0,226],[460,0,0],'2 260')
+  for(const h of [0,90,144,226])line(base,[[417,0,h],[469,0,h]])
+  line(base,[[0,0,238],[0,0,0],[434,0,0]])
+  for(const z of [106, 122, 138]) line(base,[[0,0,z],[420,0,z]])
+  for(let i=0;i<20;i++)line(base,[[21*i,0,90],[21*i,0,144]])
+  for(const x of [53,324,367]){
+    shape(base,face(x,2,111,12,8),'#0d0d0d')
+    for(const t of [3,9])line(base,[[x+t,2,113],[x+t,2,117]],{stroke:'#c2b7b0'})
+  }
+
+  function cabinet(index,x,y,z,w,d,h,kind) {
+    const group=svg(scene,'g',{class:'cab','data-part':index,stroke:'#d4cac3','stroke-width':1.05})
+    const part=svg(group,'g',{})
+    box(part,x,y,z,w,d,h,['#161615','url(#slim)','url(#walltop)'])
+    const y0=y+d
+    const front=face(x+1.3,y0,z+1.3,w-2.6,h-2.6)
+    shape(part,front,kind==='Wall'?'#272625':'#1c1b19',{stroke:'#736d67','stroke-width':.85})
+    const lit=svg(part,'g',{class:'accent',stroke:'#ffb16e'})
+    box(lit,x,y,z,w,d,h,['url(#warm)','#7e2a11','#F08B21'])
+    const detail=svg(group,'g',{class:'detail','stroke-width':.92})
+    const drawer=(bottom,height)=>{
+      line(detail,[[x+1.3,y0,bottom],[x+w-1.3,y0,bottom]],{stroke:'#a49d93'})
+      const center=bottom+height*.62
+      line(detail,[[x+19,y0,center],[x+19,y0+2.6,center],[x+w-19,y0+2.6,center],[x+w-19,y0,center]],{'stroke-width':1.95})
+    }
+    if(kind==='Drawer'){
+      drawer(z+1.3,h*.39)
+      drawer(z+h*.39,h*.39)
+      drawer(z+h*.77,h*.23)
+    }else{
+      const flip=index%2===0
+      const px=flip?x+5:x+w-5, a=flip?x+w-2:x+2
+      line(detail,[[a,y0,z+2],[px,y0,z+h*.5],[a,y0,z+h-2]],{'stroke-dasharray':'4 4',opacity:'.55','stroke-width':.78})
+      const start=z+(kind==='Wall'?6:h-26)
+      line(detail,[[px,y0,start],[px,y0+2.6,start],[px,y0+2.6,start+19],[px,y0,start+19]],{'stroke-width':1.95})
+    }
+    const [tx,ty]=view([x+w/2,y0+1,z+h/2])
+    const anchor=svg(el('pins'),'g',{transform:'translate('+tx+' '+ty+')'})
+    const pin=svg(anchor,'g',{class:'pin'})
+    pin.style.setProperty('--delay',(index-1)*23+'ms')
+    svg(pin,'circle',{r:13.6})
+    svg(pin,'text',{y:4.3},String(index).padStart(2,'0'))
+    units[index-1]={group,pin,kind}
+    group.addEventListener('click',()=>select(index-1))
+  }
+  box(scene,0,0,0,420,53,10,['#151414','url(#slash)','#161616'])
+  for(let n=0;n<7;n++)cabinet(8+n,n*60,0,10,60,60,76,[0,3,6].includes(n)?'Drawer':'Base')
+  box(scene,-1,-1,86,422,65,4,['#b1aaa4','#908780','#eee8e5'])
+  const surface=svg(scene,'g',{stroke:'#242220','stroke-width':1.25})
+  shape(surface,horizontal(252,8,90.4,94,46),'#302e2c')
+  shape(surface,horizontal(254,10,91,90,42),'#161615',{stroke:'#97908b'})
+  for(const x of [277,322])for(const y of [21,41]){
+    const radius=(x===277)===(y===21)?8.7:6.5
+    const ring=Array.from({length:42},(_,i)=>[x+radius*Math.cos(i*.15325),y+radius*Math.sin(i*.15325),91])
+    line(surface,ring,{stroke:'#aaa098','stroke-width':1})
+  }
+  for(let n=0;n<7;n++)cabinet(n+1,n*60,0,144,60,35,82,'Wall')
+  const island=svg(scene,'g',{})
+  box(island,90,164,0,240,71,10,['#111','#151412','#161616'])
+  box(island,90,163,10,240,17,76,['#222','url(#slash)','#2b2926'])
+  for(let n=0;n<4;n++)cabinet(15+n,90+n*60,180,10,60,60,76,n===3?'Drawer':'Island')
+  box(scene,87,157,86,246,86,4,['#c2b7b0','#98908c','#EEE8E5'])
+  const sink=svg(scene,'g',{stroke:'#181818','stroke-width':1.4})
+  shape(sink,horizontal(166,181,90.5,83,47),'#a59990')
+  shape(sink,horizontal(169,184,91,77,41),'#3a3430')
+  shape(sink,horizontal(169,194,91,69,31),'#685f59',{stroke:'#968981'})
+  const pt=(...p)=>view(p).join(' ')
+  const bend='M'+pt(204,173,91)+' L'+pt(204,173,112)+' C'+pt(204,173,134)+' '+pt(204,196,134)+' '+pt(204,196,113)
+  svg(sink,'path',{d:bend,stroke:'#cec4bc','stroke-width':5.4})
+  svg(sink,'path',{d:bend,stroke:'#292623','stroke-width':2.8})
+  line(sink,[[212,173,90],[212,173,97],[221,173,97]],{'stroke-width':3.3})
+let current=3
+  function select(index){
+    current=(index+units.length)%units.length
+    units.forEach(({group,pin},n)=>{
+      group.classList.toggle('active',n===current)
+      pin.classList.toggle('current',n===current)
+    })
+    el('index').textContent=String(current+1).padStart(2,'0')
+    el('item').textContent=units[current].kind+' cabinet'
+  }
+  select(current)
+  el('prev').onclick=()=>select(current-1)
+  el('next').onclick=()=>select(current+1)
+  el('total').textContent=String(units.length)
+  el('answer').querySelector('code').textContent=JSON.stringify({sheet:'A-301',count:units.length})
+  el('run').onclick=()=>{
+    const active=el('drawing').classList.toggle('revealed')
+    el('run').querySelector('span').textContent=active?'Hide numbers':'Show numbers'
+  }
+  el('copy').onclick=async()=>{
+    const label=el('copy').querySelector('span')
+    try{
+      await navigator.clipboard.writeText(el('code').textContent)
+      label.textContent='Copied'
+    }catch{
+      const range=document.createRange()
+      range.selectNodeContents(el('code'))
+      const s=window.getSelection()
+      s.removeAllRanges()
+      s.addRange(range)
+      label.textContent='Copy selection'
+    }
+    setTimeout(()=>{label.textContent='Copy code'},2200)
+  }
+</script>
+</body>
+</html>

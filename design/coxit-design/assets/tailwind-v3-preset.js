@@ -1,5 +1,5 @@
 // Tailwind v3: load tokens.css globally, then in tailwind.config.js:
-//   presets: [require("./coxit-tailwind-preset.js")]
+//   presets: [require("./tailwind-v3-preset.js")]
 const v = (name) => `var(--${name})`;
 
 module.exports = {
@@ -23,7 +23,7 @@ module.exports = {
       },
       borderRadius: { sm: v("radius-sm"), md: v("radius-md"), lg: v("radius-lg"), xl: v("radius-xl") },
       boxShadow: { pop: v("shadow-pop") },
-      backgroundImage: { flame: v("gradient-flame"), "flame-hover": v("gradient-flame-hover"), corona: v("gradient-corona") },
+      backgroundImage: { flame: v("gradient-flame"), "flame-control": v("gradient-flame-control"), "flame-hover": v("gradient-flame-hover"), corona: v("gradient-corona") },
       fontSize: { "2xl": "2.5rem", "3xl": "3rem", "4xl": "4rem" },
     },
   },

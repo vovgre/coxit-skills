@@ -1,52 +1,40 @@
-# UI copy: no slop
+# Copy for COXIT work
 
-The fastest way to spot an AI-generated UI is the text. Too much of it, too vague, too excited. Users scan, and every extra line hides the line that matters.
+Read it as the person doing the task. If removing a phrase loses no necessary meaning, remove it. Preserve explanations that prevent mistakes, describe limitations or help the reader decide.
 
-## The test
+## Brand voice (Brandbook, pp. 16–21)
 
-For every string on screen, ask: **if I delete this, does the user lose something they need?** If not, delete it. Then do the pass again; the second pass always finds more.
+COXIT values transparency, expertise and accessibility. Explain what you know and what you still need to check in a calm, confident voice. Speak to the person in front of you. Use the precise term when it matters and explain unfamiliar language once. For a status update, state what changed, how it affects the reader and what happens next. For example, “We read 11 of the 12 sheets. A-301 is locked. Replace that sheet to finish the count.”
 
-## Rules
+## Write for this audience
 
-1. **Headings name the thing.** `Takeoff results`, `Sheets`, `Export`. Not `Your AI-Powered Takeoff Results Are Ready!`
-2. **No subtitles by default.** A subtitle must carry real information (`37 sheets · uploaded 7 Oct by Ihor`). Never a restatement of the heading or a marketing line.
-3. **Labels are nouns, buttons are verb + object.** `Project name` / `Create project`.
-4. **No helper text that repeats the label.** `Email` + "Enter your email address" → just `Email`. Helper text is for constraints the user can't guess (`PDF or DWG, up to 200 MB`).
-5. **Placeholders show format, not instructions.** `A-301` not `Enter sheet number here…`
-6. **Numbers over adjectives.** `142 cabinets on 12 sheets` beats `Comprehensive cabinet detection`.
-7. **Specific errors.** What happened + what to do. No "Oops!", no "Something went wrong".
-8. **Sentence case.** `Run takeoff`, not `Run Takeoff`.
-9. **No exclamation marks, no emoji, no ✨, no "magic".**
-10. **Use the user's vocabulary.** Estimators say takeoff, sheet, elevation, plan, LF, SF, count, scope. Analysts say coverage, rating, price target. Use their words, not ours (no "inference", "pipeline", "embeddings" in client-facing UI).
-11. **Don't talk about the AI.** The user cares about the result. `Detected 142 cabinets`, not `Our advanced AI model has intelligently detected…`
-12. **Don't explain the obvious.** No tooltip on "Download". No info icon next to "Name".
-13. **Confirmations name the object and the consequence.** `Delete "Stevens Lot 4"? Its 3 takeoffs will be deleted too.` Buttons: `Delete project` / `Cancel`.
-14. **Empty states: one line + one button.** `No drawings yet.` [Upload drawings]
+- **Tools.** Use familiar terms such as takeoff, sheet, elevation, LF or count. Headings name the object. Buttons describe the action and its object. Keep labels visible and avoid repeating them in placeholder text.
+- **Developer surfaces.** Show precise identifiers, prerequisites and expected output. Use the actual API spelling. Include the error and fix people will encounter. For a fictional API, make the example status clear.
+- **Benchmarks.** Define the metric, period, sample and direction of change. Separate observations, explanations and hypotheses. Name what a small sample can support. Keep the numbers traceable.
+- **Reports.** A complete sentence can be the heading when it carries the finding. Make the proposed decision, owner, evidence and uncertainty easy to locate. Let a source note travel with a chart when it is printed.
+- **Marketing.** Make a specific promise that the evidence supports. Use a case, demonstration or concrete capability. Keep a descriptive line when it answers a real question.
 
-## Banned words and phrases
+## Put the words in the right place
 
-seamless(ly), effortless(ly), unlock, empower, leverage, supercharge, revolutionize, transform your workflow, cutting-edge, state-of-the-art, next-generation, robust, powerful, intelligent insights, actionable insights, smart (as marketing), magic, AI-powered (inside the product), one-stop, all-in-one, at your fingertips, take it to the next level, game-changer, harness, elevate, streamline (usually), dive in, let's get started, welcome back, you're all set, oops, uh-oh, hang tight, sit back and relax.
+An accurate instruction can still mislead if it comes too early. If a reader can try an SDK locally, start with the file, command and expected output. Introduce a key at the first authenticated call. If the very first call requires a key, state that up front.
 
-## Before → after
+Read the page once using headings, button names and field labels alone. Then follow each link. A reader who chooses “Download the sample PDF” should receive that file. “Run” should run something. For a saved response, say “View sample result”. Keep limitations visible before a person makes a decision.
 
-| Slop | Fixed |
+## Edit the interface
+
+The numbers and filenames below illustrate wording. Replace them with verified data for the current task.
+
+| Draft | More useful wording |
 |---|---|
-| **Welcome to TakeoffAI ✨** / Your intelligent partner for effortless estimating | **Projects** |
-| Upload Your Drawings / Drag and drop your architectural drawings here or click to browse your files. We support a wide variety of formats! | **Drop PDFs here** or [Browse] · PDF up to 200 MB |
-| 🚀 Get Started | Upload drawings |
-| AI Analysis in Progress… Our advanced model is carefully analyzing your drawings. This may take a few moments! | Detecting cabinets · sheet 14 of 37 |
-| Oops! Something went wrong. Please try again later. | Couldn't read A-301.pdf (password-protected). Upload an unlocked copy. |
-| Powerful Insights at Your Fingertips / Explore comprehensive analytics about your takeoff results | (delete the section, or just show the table) |
-| Confidence Score: 0.87342 | High · or a "Check" flag on rows that need review |
-| Are you sure? This action cannot be undone. | Delete "Lot 4"? Its 3 takeoffs will be deleted too. |
-| Item Name / Enter the name of the item | Item |
-| You have no projects yet! Create your first project to get started on your estimating journey. | No projects yet. [New project] |
+| Welcome to your AI-powered takeoff dashboard | Projects |
+| Our intelligent platform successfully detected the cabinets | Detected 142 cabinets on 12 sheets |
+| Upload your files to get started | Drop PDFs here · Browse files |
+| Something went wrong | A-301.pdf is locked. Upload an unlocked copy. |
+| Processing your request | Reading sheet 14 of 37 |
+| Are you sure? | Delete “Lot 4” and its 3 takeoffs? |
+| Submit | Approve 12 items |
+| Improved model performance | F1 rose from 0.81 to 0.84 on the same 37 drawings. |
+| Run analysis | View saved results (when the action only displays an earlier run) |
+| Faster, smarter, more accurate | Give a supported result with its baseline or remove the claim. |
 
-## Length guide
-
-- Page title: 1–3 words.
-- Button: 1–3 words.
-- Error: 1 sentence, 2 max.
-- Empty state: 1 line.
-- Tooltip: only if needed; < 10 words.
-- Section intro paragraph: only in documents/reports, never in app screens.
+Use sentence case and ordinary punctuation. Avoid em dashes, slogans on working screens, decorative emoji, greeting copy, redundant tooltips and unexplained jargon. Words such as “seamless”, “effortless”, “unlock”, “empower”, “revolutionize” and “cutting-edge” usually hide the fact the reader needs. Use “AI” when it matters to understanding who produced a result or what needs checking. Keep exact technical and product names where required.

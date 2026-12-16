@@ -1,105 +1,81 @@
-# UX rules
+# UX for technical products
 
-Written for COXIT's actual work: B2B tools for estimators, manufacturers, analysts, often with an AI model in the middle, often shown as a demo to a buyer. Users are experts in their domain and in a hurry. They are not impressed by UI; they're impressed when the tool does their job.
+## Before visual design
 
-## Contents
-1. Structure and hierarchy
-2. Actions
-3. States
-4. Forms
-5. Tables and data
-6. AI-specific UX
-7. Demos specifically
-8. Accessibility
-9. Responsive
+Use the smallest useful slice of the real task. Read existing labels, look at input and output examples and inspect what the product can actually do. Keep unsupported guesses out of the interface. In your working notes, finish this sentence with a specific object and observable result.
 
----
+> A developer with a sample PDF wants to see whether its door labels are readable locally. Success means seeing the same three labels in the terminal and on the sheet.
 
-## 1. Structure and hierarchy
+A visitor deciding whether to adopt the product has a different question. They might want to see which room a particular door opens into. A matching room and label answer it. A count of hundreds of text fragments can be accurate and still leave this person guessing. That count belongs in a diagnostic view if someone needs it there.
 
-- **Start from the task, not the layout.** Write down the 3–5 steps the user takes. Screens follow the steps. Don't invent a dashboard nobody asked for.
-- **Result-first.** The main area shows the thing the user came for (the takeoff, the report, the answer). Inputs and config go in a side panel, a header bar, or a previous step.
-- **Three levels of hierarchy, max, per view:** page title → section/panel titles → content. If you need a fourth, split the page.
-- **Left-aligned.** App UIs read from the top-left. Center only empty states on very large areas, and modals.
-- **Navigation:** ≤ 5 top-level items, use a sidebar for apps with sections and a top bar for single-flow tools. Mark the current location clearly.
-- **Progressive disclosure:** advanced settings, raw JSON, debug info, and model parameters stay collapsed or in a drawer. A demo for a buyer should never show a temperature slider.
-- **Consistent placement:** primary action is always in the same spot (top-right of the page header, or bottom-right of a form/modal).
+For a new layout, sketch the path using actual words, values and labels. Try removing every panel, icon and decorative line. Can you still follow it? Choose an arrangement for what people need to do with the information.
 
-## 2. Actions
+| Need | Useful relationship | What to check |
+|---|---|---|
+| Verify a value | Source and result side by side or close together, with the same identifier | Can someone point to the source before clicking? Does selecting another item update the relevant fields together? |
+| Learn a sequence | One example, each step immediately followed by its check | Can someone reproduce it with the file and commands provided? Does the first step really need an account? |
+| Detect a change | Aligned rows on a common scale with a baseline | Can someone find what got worse, by how much and on which sample? |
+| Decide what to do | Decision, supporting evidence and the material caveat in reading order | Can someone name the choice and the fact that would change it? |
+| Repeat an operation | Stable controls beside a persistent work area | Can someone correct the fifth item without losing selection, context or previous edits? |
 
-- **One primary action per view.** Orange. Everything else is secondary (outlined) or ghost.
-- **Label = verb + object.** `Upload drawings`, `Run takeoff`, `Export to Excel`, `Approve 12 items`. The label says what will happen.
-- **Destructive actions** are secondary/ghost styled in `--bad` text, ask for confirmation only if the action is irreversible, and say what will be lost (`Delete 3 projects and their takeoffs?`). Prefer undo over confirm.
-- **Disabled buttons** need a reason nearby, unless it's obvious (e.g. empty required field next to it).
-- **Feedback within 100ms** for every click: pressed state, spinner in the button, or optimistic update.
+These are alternatives. Choose what fits. A single clear sentence can carry a small task.
 
-## 3. States
+## What belongs on the first screen
 
-Design all of these for every view that loads data. AI-built UIs usually skip them, and that's what makes a demo feel fake.
+- **Give a useful default.** Show an identifiable result or the first required input. For an exploratory example, preselect something meaningful and make the selection visible in the source and result. For a real empty account, clearly distinguish sample data from the person's records.
+- **Separate the essential from the occasional.** Put required context beside the action. Keep alternate methods, rare options and reference detail available without making people read them to finish the common case. Show cost, irreversible effects, data sharing and other material constraints before commitment.
+- **Match attention to importance.** First look at the page from a distance. Is the largest object the useful one? Then check at reading size. A full-size drawing with illegible labels may need a detail view. A large illustration that only repeats the headline may need to go.
+- **Make interaction discoverable.** Make controls look interactive. Give unfamiliar actions a visible label. Never require hovering over an unmarked region to understand the page. A control implies an outcome. Make it work or remove it.
+- **Carry the example across pages.** If the overview demonstrates sheet A-101, offer that sheet in the guide. Make clear which result comes from local text, which would need an API call and which is an illustration. Promise only what the next page can deliver.
 
-- **Loading.** < 1s: nothing or a subtle spinner in place. 1–3s: skeletons in the shape of the real content. > 3s: real progress (step names or "page 4 of 37"), and let the user leave and come back. Long AI jobs: show stages (`Reading sheets → Detecting cabinets → Measuring`).
-- **Empty (first use).** One line on what goes here, and the action that fills it. Optionally a sample-data link for demos.
-- **Empty (no results).** Say what was searched/filtered and offer to clear it.
-- **Error.** What happened, in plain words, and what to do: `Couldn't read A-301.pdf: the file is password-protected. Upload an unlocked copy.` Keep the user's input. Never show raw stack traces to buyers; put details behind "Show details".
-- **Partial.** Some items succeeded, some failed: show both, and let the user retry only the failed ones.
-- **Success.** Usually no toast needed: the new state of the UI *is* the confirmation. Toast only for background or off-screen results.
+## Navigation, actions and states
 
-## 4. Forms
+- Choose navigation by the number and relationship of destinations. Mark the current location. Keep a repeated action in the same place across related screens. A standalone artifact can start directly with its content.
+- When a clear next action exists, give it priority and name its consequence. Examples include `Upload drawings`, `Export CSV` and `Approve 12 items`. Give feedback immediately. Explain disabled states close to their cause.
+- For destructive changes, explain what would be lost and offer undo where possible. Confirm an irreversible action with the object and consequence visible.
+- **Loading.** Avoid flicker on short waits. Reserve space for expected results. Show real stages or counts when available, such as `Reading sheet 14 of 37`. Use an indeterminate state when progress is unknown. Let people return to long jobs when supported.
+- **Empty.** For first use, show what goes here and how to add it. For a search with no matches, keep the query and offer to clear it.
+- **Error.** Keep inputs and give a specific recovery path. For example, `A-301.pdf is password-protected. Upload an unlocked copy.` Keep diagnostics available to the appropriate audience.
+- **Partial.** Show what succeeded and what needs attention. Allow retry of the affected items. Make the consequences of continuing with incomplete data explicit.
+- **Success.** Prefer showing the saved state directly. Announce off-screen or background changes without stealing focus.
 
-- Label above the input, always visible. Placeholder only for format examples (`e.g. 2026-10-07`), never as the label.
-- Ask for the minimum. Every field costs. Prefill what you can infer.
-- Group related fields. Single column for most forms.
-- Validate on blur or submit, not on every keystroke. Error message under the field, specific (`Enter a scale like 1/4" = 1'-0"`).
-- Input sizes match content (a ZIP field isn't full width).
-- Keyboard: Enter submits, Esc closes, Tab order follows the visual order.
+## Forms and data
 
-## 5. Tables and data
+- Keep labels visible. Use placeholders only to illustrate format. Ask for the minimum, prefill trustworthy values and group related fields.
+- Validate at a useful moment, usually on blur or submit. Describe what to fix at the field. Preserve users' work on failure. Keep the tab order logical and restore focus after closing a dialog.
+- Give tables semantic headers and units. Right-align comparable numbers, use tabular figures and preserve meaningful precision. Keep text scannable. A quantity may benefit from a bar, a change from a signed delta, an outlier from an annotation.
+- Large lists may warrant sticky headers, sort direction, row counts, a filter, pagination or compact rows. Keep horizontal overflow local. A scrolling table or code sample needs a keyboard path too. Give the scroll region a visible focus style, accessible name and keyboard focus when needed. Expose relevant bulk actions on selection and state whether they affect the current page or every match.
+- A before/after comparison needs the same scope, inputs and metric. Label any mismatch. Show the denominator and date range when omission could change the conclusion.
 
-- Numbers right-aligned, tabular figures, mono, with units in the header (`Area, ft²`) rather than in every cell.
-- Text left-aligned. Don't center columns.
-- Sticky header on long tables. Horizontal scroll inside the table container, never the page.
-- Row height: 40–48px default, 32px compact option for power users.
-- Sort on the columns people actually sort by. Show the sort direction.
-- Zebra stripes are not needed; subtle row dividers and hover highlight are enough.
-- Show totals where people would otherwise sum in their head.
-- Long tables: search/filter above, count of results (`142 items`), pagination or virtual scroll.
-- **Magnitude at a glance:** a thin bar next to a key number (benchmark style) beats a separate chart.
-- Bulk actions appear only when rows are selected.
+## AI and evidence
 
-## 6. AI-specific UX
+- Show where an answer came from, such as a sheet region, source passage or record. Make source and result easy to cross-check. When the evidence is missing, say so.
+- Separate a detection from a human confirmation. Use review flags or confidence levels only when supported by the system. Keep correction cheap through direct editing or targeted accept and reject actions. Preserve human corrections and permissions.
+- Name material limits before people invest effort. For slow operations, describe the actual step. Stream intermediate results only when usable and clearly provisional.
+- For a chat, keep a readable line length and tie citations to specific claims. Suggested questions should reflect the user's vocabulary. Keep attention on the task.
 
-This is where COXIT demos win or lose. Buyers have been burned by AI that looks confident and is wrong.
+## When something feels generic
 
-- **Show where every answer came from.** Each detected item links to its sheet and highlights the region. Each chat answer cites the page/section. Click → jump to source.
-- **Show confidence honestly, where it means something.** Use a three-band label (High / Check / Low) or flag low-confidence rows for review, rather than raw 0.8734 probabilities. Never show a confidence number you don't actually compute.
-- **Make correction cheap.** Inline edit, accept/reject per item, bulk accept for high-confidence. Corrections should feel like the main workflow, not an error path.
-- **Separate "AI did" from "human confirmed".** A status column or subtle marker (`Detected` vs `Reviewed`).
-- **Stream long outputs** (chat answers, reports) so something appears in < 1s.
-- **Name what's happening during long jobs,** step by step, with counts.
-- **Don't anthropomorphize.** No "I'm thinking…", no avatars with personalities, no "Our AI loves your drawings". Neutral: `Analyzing 37 sheets`.
-- **Honest limits up front.** If the model doesn't handle hand-drawn sheets, say so where the user uploads, not after it fails.
-- **Chat UIs:** messages left-aligned at a readable width (≤ 720px), user messages subtly distinguished (surface-sunken bubble), assistant messages plain text with citations as small mono chips. Suggested prompts only on an empty chat, max 3, written as real domain questions.
+Find an observable problem before changing the visual style.
 
-## 7. Demos specifically
+| Symptom | A useful repair |
+|---|---|
+| A visitor has to scroll past the pitch to discover the product | Move the smallest legible example next to the specific promise. Use the actual work as the visual. |
+| A row of feature cards is equally plausible for another business | Replace it with the customer's actual question and a worked result, or remove it. |
+| Everything has the same emphasis | Establish a clear starting point. Use a shared edge for related items. Reduce competing headings, borders and repeated calls to action. |
+| There is a clever interactive illustration but no clear reason to touch it | Show its useful state first. Let interaction answer a real follow-up question. |
+| A beautiful desktop layout loses the answer on a phone | Keep the item and its result adjacent. Preserve identifiers, units and selection when stacking or switching panes. |
+| The reader knows what happened but cannot continue | Put a working, specific action at the point of need. Check the destination and preserve relevant input. |
 
-- The demo tells one story: **upload → result → verify → export**. Cut every screen that isn't on that path.
-- Seed with realistic data from the client's world (their drawing types, their item codes, plausible quantities). Fake-but-realistic is fine; generic is not.
-- The "wow" moment is the result appearing on their own kind of document, with the source highlighted. Make that screen the best one.
-- Make it work at 1440×900 (typical screen share) without scrolling for the key screen.
-- No dead buttons. If something isn't built, don't show it, or show it disabled with `Coming in v2`.
-- Load fast. A demo that spins for 20s needs a progress story or pre-computed results.
+Avoid treating a style, a color or a component as automatically good or bad. Test whether removing it loses meaning, orientation or a deliberate part of the identity.
 
-## 8. Accessibility (non-negotiable)
+## Demos and documents
 
-- Text contrast ≥ 4.5:1 (≥ 3:1 for 18px+). The tokens satisfy this; `--text-disabled` intentionally doesn't, so use it only for disabled. One brand exception: the flame primary button (white 600 on gradient, ~3.2:1), matching coxit.co. If the client needs strict AA, use the ink button for primary.
-- Visible focus on every interactive element (`--focus-ring`).
-- Every input has a label element; icon-only buttons have `aria-label`.
-- Never color alone: status badges carry a word, error fields carry a message.
-- Hit targets ≥ 32px on desktop, ≥ 44px on touch.
-- Respect `prefers-reduced-motion`.
-- Semantic HTML first (`button`, `nav`, `table`, `th scope`), ARIA only to fill gaps.
+- Let a buyer try the critical step, such as locating a disputed count on the drawing. Use representative, authorized material or clearly identified samples. Distinguish a local simulation from a live service. Omit dead controls.
+- For a document, order the evidence to support the reader's decision. Keep source notes readable. Check page breaks and preserve conclusions, units and limitations in print. Provide a static representation of important interactive findings.
 
-## 9. Responsive
+## Accessibility and fit
 
-- Design for 1280–1440 first (that's where these tools are used), then make sure 390px doesn't break: sidebar collapses, tables scroll horizontally inside their container, page headers stack.
-- Don't build a separate mobile layout for a desktop tool unless asked.
+- Aim for at least 4.5:1 contrast for ordinary text and 3:1 for large text and meaningful visual controls. Check the actual colors including gradient extremes. Avoid relying on color alone. Pair status with words and distinguish series with visible labels or shapes.
+- Use semantic elements and persistent labels. Name icon-only controls. Make all interactions keyboard reachable, with visible focus and a logical reading order. Give non-text content an equivalent and support reduced motion.
+- Use comfortable targets, especially on touch devices. Test at the device and zoom people will use. A narrow layout can stack panes, keep a key label visible or put a large drawing in a dedicated view. Preserve access to actions and source material.

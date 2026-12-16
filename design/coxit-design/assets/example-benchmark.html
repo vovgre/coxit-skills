@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CaseV-Bench · Weekly F1 results</title>
+  <link rel="stylesheet" href="type.css">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    :root { --bg:var(--pure-white); --edge:#cfc9c5; --note:#544e49; --quiet:#f6f3f1; }
+    body { font-weight:440; letter-spacing:-.013em; }
+    .wrap { margin:auto; width:min(91%,1510px); }
+    button,select { color:inherit; font:inherit; cursor:pointer; padding:0; border:0; background:none; }
+    a { color:inherit; }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline:2px solid currentColor; box-shadow:none; outline-offset:3px; }
+    header, .identity, .links, .line, .title, .download, .date, .intro, .axis, .axis span, .bar, .drawings, .key, .sheet-info, .direction { display:flex; align-items:center; }
+    header, .line, .intro, .title, .axis, .bar, .sheet-info { justify-content:space-between; }
+    header { padding:23px 0 20px; border-bottom:1px solid var(--ink); }
+    .identity { gap:16px; }
+    .identity img { width:80px; height:auto; }
+    .identity span { font-size:17px; font-weight:500; border-left:1px solid var(--edge); padding-left:16px; }
+    .links { gap:28px; font-size:15px; }
+    .links a { text-decoration:none; }
+    .links a:hover,.download:hover { text-decoration:underline; text-underline-offset:4px; }
+    .links svg { margin-left:6px; }
+    .title { padding:clamp(32px,3.1vw,54px) 0 clamp(28px,2.4vw,48px); align-items:center; gap:20px; }
+    h1 { font-size:clamp(53px,5.9vw,95px); letter-spacing:-.039em; font-weight:480; line-height:1; }
+    .date { position:relative; gap:12px; }
+    .date select { padding:8px 29px 8px 0; appearance:none; font-size:18px; font-weight:510; }
+    .date svg { position:absolute; right:0; pointer-events:none; }
+    .line, .intro { gap:24px; }
+    h2 { font-size:clamp(23px,2.1vw,36px); letter-spacing:-.035em; font-weight:490; line-height:1.15; }
+    .download { gap:8px; min-height:40px; font-weight:500; font-size:15px; }
+    .download:hover { color:var(--accent-text); }
+    table { width:100%; table-layout:fixed; border-collapse:collapse; font-variant-numeric:tabular-nums; margin-top:17px; }
+    th,td { text-align:right; padding:0; border-bottom:1px solid var(--edge); }
+    thead th { font:400 12px/1.45 var(--font-mono); color:var(--note); padding-bottom:12px; border-color:var(--ink); }
+    th:first-child { text-align:left; width:27%; }
+    th:nth-child(2) { width:12%; }
+    th:nth-child(3) { width:14%; }
+    td:last-child, th:last-child { padding-left:5%; }
+    .axis { position:relative; font-size:11px; }
+    .axis span { position:absolute; left:50%; transform:translateX(-50%); }
+    .axis b { font-weight:400; }
+    tbody th { font-weight:500; font-size:clamp(16px,1.43vw,25px); letter-spacing:-.024em; line-height:1.2; }
+    tbody th span { display:block; font-size:13px; letter-spacing:0; font-weight:425; color:var(--note); margin-top:4px; }
+    td { font-size:clamp(19px,1.75vw,30px); letter-spacing:-.025em; font-weight:470; }
+    .plot { position:relative; width:100%; height:clamp(60px,4.85vw,86px); display:flex; align-items:center; }
+    .plot::before { content:""; position:absolute; inset:0; background:linear-gradient(to right,#c9bfba 1px,transparent 1px) left center/25% 7px repeat-x; border-inline-end:1px solid transparent; }
+    .plot::after { content:""; position:absolute; left:50%; top:0; bottom:0; border-left:1px solid var(--ink); }
+    .plot i { position:absolute; inset-inline-start:var(--from); width:var(--distance); background:var(--ink); height:2px; }
+    .plot b { z-index:1; position:absolute; left:var(--value); transform:translateX(-50%); width:14px; height:14px; border-radius:50%; background:var(--ink); }
+    .big .plot b { width:19px; height:19px; background:var(--flame-orange); border:1px solid #ae4802; }
+    .big .plot i { background:var(--accent-text); }
+    .big td:nth-child(3) { color:var(--accent-text); }
+    .intro { font-size:15px; line-height:1.45; color:var(--note); padding:16px 0 clamp(28px,2.4vw,65px); align-items:baseline; }
+    #finding { color:var(--ink); font-size:clamp(16px,1.3vw,21px); letter-spacing:-.02em; }
+    details { font-size:15px; color:var(--note); max-width:32em; }
+    summary { cursor:pointer; text-align:right; text-decoration:underline; text-underline-offset:4px; list-style:none; white-space:nowrap; }
+    summary::-webkit-details-marker { display:none; }
+    details p { margin-top:12px; }
+    .dataset { background:var(--ink); color:white; padding:clamp(27px,2.5vw,42px) 0 25px; }
+    .bar { gap:24px; align-items:baseline; }
+    .bar p { font:400 13px var(--font-mono); color:var(--silicon-cloud); }
+    .drawings { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:clamp(8px,1.2vw,22px); margin:22px 0 15px; }
+    .sheet { text-align:left; }
+    .sheet svg { aspect-ratio:1.45; display:block; width:100%; background:#1b1918; border:1px solid #6f6965; }
+    .sheet:hover svg,.sheet:focus-visible svg { border-color:var(--accent); background:#221f1c; }
+    .sheet-info { font:400 12px var(--font-mono); margin-top:10px; color:var(--silicon-cloud); }
+    .sheet-info b { font-size:13px; font-weight:400; color:white; }
+    .usage { color:var(--ink-text-2); font-size:14px; }
+    dialog { color:white; background:var(--ink); border:1px solid #6e6a66; padding:clamp(18px,2.1vw,33px); width:min(91%,960px); max-height:95svh; }
+    dialog::backdrop { background:#151210aa; }
+    dialog .bar { align-items:center; }
+    #close { font-size:14px; width:58px; height:38px; text-decoration:underline; }
+    #detail { width:100%; display:block; max-height:54svh; margin:18px auto; }
+    .key { gap:8px 22px; flex-wrap:wrap; padding:10px 0 14px; }
+    .key button { color:var(--silicon-cloud); font-size:15px; min-height:34px; }
+    .key button[aria-pressed="true"] { color:#fff; text-decoration:underline; text-decoration-color:var(--accent); text-decoration-thickness:2px; text-underline-offset:6px; }
+    .direction { gap:18px; }
+    .direction button { font-size:15px; min-height:38px; }
+    .direction button:hover { color:var(--accent); }
+    dialog a { font-size:14px; }
+    @media (max-width:970px) {
+      .drawings { grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; }
+      .axis { font-size:10px; }
+      th:first-child { width:32%; }
+      th:nth-child(3) { width:16%; }
+      .intro { align-items:start; }
+    }
+    @media (max-width:690px) {
+      .wrap { width:89%; }
+      .identity { gap:10px; }
+      .identity span { font-size:14px; padding-left:10px; }
+      .identity img { width:64px; }
+      .links { gap:12px; font-size:13px; }
+      header { padding:22px 0 18px; }
+      .links a:first-child, .links svg { display:none; }
+      .title { display:block; padding:32px 0 24px; }
+      h1 { font-size:12vw; }
+      .date { margin-top:7px; width:fit-content; }
+      .date select { font-size:15px; }
+      h2 { font-size:21px; }
+      .download { font-size:14px; }
+      .axis { display:none; }
+      .plot { height:46px; }
+      .plot b { width:9px; height:9px; }
+      .big .plot b { width:11px; height:11px; }
+      th:first-child { width:48%; }
+      th:nth-child(2) { width:22%; }
+      th:nth-child(3) { width:30%; }
+      td:last-child,th:last-child { display:none; }
+      th,td { padding-block:14px; }
+      td { font-size:clamp(15px,4.2vw,19px); }
+      tbody th { font-size:15px; }
+      tbody th span { font-size:12px; }
+      thead th { font-size:11px; padding-top:0; }
+      .intro { display:block; }
+      summary { text-align:left; margin-top:14px; }
+      .dataset .bar { align-items:start; flex-direction:column; gap:9px; }
+      .bar p { font-size:12px; }
+      .drawings { gap:16px 8px; }
+      .sheet-info, .sheet-info b { font-size:10px; }
+      .usage { font-size:14px; }
+      .key { gap:5px 16px; }
+      .key button { font-size:13px; }
+      dialog .line { display:block; }
+    }
+  </style>
+</head>
+<body>
+<header class="wrap">
+  <div class="identity"><img alt="COXIT" src="logo-on-light.svg" width="80" height="24"><span>Research</span></div>
+  <nav class="links" aria-label="Reference links">
+    <a href="#reference">Reference set</a>
+    <a href="https://github.com/COXIT-CO/CaseV-bench/tree/6085f0a18fe17c5e1040a932e1f35fe741253c4f" target="_blank" rel="noopener">GitHub<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 11L11 1M2 1h9v9"/></svg></a>
+  </nav>
+</header>
+<main>
+<section class="wrap" aria-labelledby="name">
+  <div class="title">
+    <h1 id="name">CaseV-Bench</h1>
+    <label class="date">
+      <select aria-label="Published run" id="run">
+        <option value="23">23 November 2026</option>
+        <option value="16">16 November 2026</option>
+        <option value="02">2 November 2026</option>
+      </select>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 2 7 7 7-7"/></svg>
+    </label>
+  </div>
+  <div class="line">
+    <h2>Weekly change in F1</h2>
+    <button class="download" type="button" id="export"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1v11m-5-5 5 5 5-5M1 12v4h14v-4"/></svg>CSV</button>
+  </div>
+  <table aria-label="Detection scores at an intersection over union threshold of 0.5">
+    <thead><tr>
+      <th scope="col">Model</th>
+      <th scope="col">F1</th>
+      <th scope="col">Change</th>
+      <th scope="col" aria-label="Change in F1, from minus 0.12 to plus 0.12"><div class="axis"><b>−0.12</b><span>0</span><b>+0.12</b></div></th>
+    </tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+  <div class="intro">
+    <p id="finding" aria-live="polite"></p>
+    <details>
+      <summary>How to read these scores</summary>
+      <p>Each model gets the same ten architectural sheets. A detection must match the type and overlap a hand-drawn box with intersection over union of at least 0.5. F1 combines precision and recall. Higher is better.</p>
+      <p>Each change is relative to that model’s previous run. Orange marks the largest absolute change. The sample is too small to rank models.</p>
+      <p>These are three archived snapshots. Each <a id="source" href="https://github.com/COXIT-CO/CaseV-bench">published result</a> reports F1 and change separately, rounded to three decimals. The difference between displayed scores can vary by 0.001 from the published change.</p>
+    </details>
+  </div>
+</section>
+<section id="reference" class="dataset" aria-labelledby="set">
+  <div class="wrap">
+    <div class="bar"><h2 id="set">Reference set</h2><p>10 sheets / 215 hand-drawn boxes</p></div>
+    <div id="sheets" class="drawings"></div>
+    <p class="usage">Select a sheet to inspect the annotations. The number on the right is the box count.</p>
+  </div>
+</section>
+</main>
+<dialog id="viewer" aria-labelledby="sheet">
+  <div class="bar"><h2 id="sheet" aria-live="polite">Reference boxes</h2><button type="button" id="close">Close</button></div>
+  <div class="key" role="group" aria-label="Show annotations for an object type" id="classes"></div>
+  <svg id="detail" role="img" aria-label="Reference box positions"></svg>
+  <div class="line">
+    <a href="https://github.com/COXIT-CO/CaseV-bench" id="original" rel="noopener" target="_blank">Original drawings on GitHub</a>
+    <div class="direction"><button type="button" id="earlier">Previous</button><button type="button" id="later">Next sheet</button></div>
+  </div>
+</dialog>
+<script>
+  // Frozen public README results and box coordinates in PDF points.
+  const archive = {"runs":{"23":{"commit":"967e544ae3e31641bbb2a536e3a64ce971b91705","values":[[0.667,-0.006],[0.667,-0.11],[0.905,-0.041]]},"16":{"commit":"44ae56825a25be6102ec1ba504e54e51d1b369ca","values":[[0.673,-0.029],[0.776,0.032],[0.946,0.001]]},"02":{"commit":"714cb0871cc86d47914c9f94d78cc48986eab852","values":[[0.726,0.034],[0.797,0.026],[0.909,-0.023]]}},"ids":["anthropic/claude-fable-5.1","google/gemini-3.8-flash","openai/gpt-6-astra"],"sheets":[[3024,2160,[[0,105,36,873,523],[0,978,36,1463,523],[4,592,203,42,44],[4,1048,248,40,41],[4,2142,248,40,40],[4,1399,262,46,46],[4,1621,266,40,44],[4,1305,336,47,44],[4,1672,360,44,40],[0,105,559,872,521],[0,976,560,1465,518],[4,1688,560,49,53],[4,2032,566,43,49],[4,1343,786,40,42],[4,340,880,42,43],[4,1348,887,42,41],[2,326,927,430,2],[3,326,929,53,48],[3,379,929,54,48],[3,433,929,54,48],[3,487,929,54,48],[3,541,929,54,48],[3,595,929,54,48],[3,649,929,54,48],[3,703,929,53,48],[0,104,1080,2337,521],[4,1926,1096,42,47],[4,745,1306,42,47],[4,1153,1306,43,44],[4,1109,1307,41,45],[4,680,1308,52,47],[4,825,1386,39,45],[4,1769,1397,46,47],[4,632,1398,39,44],[4,870,1398,46,43],[4,1041,1399,43,42],[4,1236,1414,43,42],[0,104,1602,2337,521],[4,706,1607,42,48],[4,653,1825,54,42],[4,1770,1826,46,45],[4,727,1827,48,41],[4,1722,1828,40,41],[4,2059,1829,41,39],[4,1828,1900,44,44],[4,775,1903,43,42],[4,2136,1907,42,42],[4,592,1925,41,43],[4,1636,1926,45,40],[4,536,2054,45,41]]],[3024,2160,[[1,1344,159,1171,603],[1,1224,865,1413,1006]]],[1224,792,[[1,92,136,441,450],[4,224,303,49,43],[0,567,319,163,267],[0,775,319,163,267],[3,818,352,34,68],[3,599,354,34,68],[3,633,354,68,55],[2,598,461,104,4],[4,442,464,51,43],[3,599,465,34,76],[3,633,465,68,76]]],[3024,2160,[[1,2027,82,905,1115],[4,2543,95,31,51],[1,1110,96,849,1102],[1,220,114,809,1081],[4,1467,173,29,50],[4,2687,240,47,34],[4,1307,387,47,28],[4,2090,418,39,42],[4,1237,509,30,34],[4,2764,517,32,32],[4,2451,532,66,71],[4,1509,560,67,61],[4,510,579,58,63],[4,1437,778,56,65],[4,709,796,55,61],[4,2601,818,56,69],[4,442,903,26,46],[4,1504,1006,35,45],[4,693,1074,35,35],[1,1116,1233,430,621],[1,1577,1235,449,618],[1,162,1246,449,607],[1,616,1251,482,602],[4,1062,1396,33,35],[4,942,1710,34,35]]],[3024,2160,[[1,1551,88,728,595],[1,238,100,1212,581],[4,1728,110,31,36],[4,2203,116,33,37],[1,2320,158,620,524],[4,511,264,28,65],[4,1062,341,47,50],[4,2134,417,34,35],[4,2093,442,48,32],[4,1747,507,32,34],[1,1216,693,433,608],[1,674,707,471,593],[4,1296,717,30,30],[1,237,718,391,585],[1,1710,739,459,561],[1,2220,776,669,526],[4,1987,959,27,35],[4,916,1021,31,30],[4,1517,1057,30,32],[1,725,1307,588,585],[1,1389,1326,442,566],[4,1529,1336,32,31],[1,238,1343,437,549],[4,1017,1552,42,30],[4,436,1628,33,28]]],[3024,2160,[[0,2613,92,326,288],[0,564,97,358,283],[0,179,100,318,280],[0,2194,113,332,267],[0,962,118,355,262],[0,1361,127,354,253],[0,1762,131,319,249],[0,963,414,339,301],[0,2194,420,351,295],[0,2612,448,314,268],[0,1762,452,326,263],[0,564,463,337,252],[0,1361,472,318,243],[0,178,476,324,239],[0,555,730,342,348],[0,960,733,355,345],[0,1353,753,369,325],[0,178,787,336,291],[0,1762,806,317,272],[0,2193,809,344,269],[0,2609,822,331,256],[0,2193,1079,354,328],[0,962,1104,350,303],[0,178,1113,309,294],[0,2613,1126,310,281],[0,1365,1138,325,269],[0,1762,1148,336,259],[0,555,1167,327,240],[0,1317,1419,449,411],[0,2130,1445,476,385],[0,179,1460,329,370],[0,532,1471,418,359],[0,1776,1505,317,325],[0,2636,1523,316,307],[4,1358,1528,33,34],[0,985,1532,298,298]]],[3034.08,2165.76,[[1,190,531,2724,1352],[4,263,1097,53,55],[4,451,1275,56,45],[4,1363,1373,56,50],[4,2242,1509,49,45]]],[1224,792,[[0,20,93,1179,318],[3,597,227,45,36],[3,642,227,45,36],[3,687,227,45,36],[3,732,227,45,56],[3,777,227,30,117],[3,807,227,60,117],[3,732,283,45,61],[2,597,284,135,8],[3,597,292,45,52],[3,642,292,45,52],[3,687,292,45,52],[0,16,417,1189,316]]],[2448,1584,[[0,1027,175,449,389],[0,1486,177,448,387],[0,112,180,446,387],[0,564,180,455,384],[3,1188,249,73,108],[2,1188,358,73,17],[3,1188,375,73,97],[0,1542,677,395,403],[0,1056,681,481,401],[0,111,683,461,400],[0,583,683,469,399],[3,330,746,72,108],[3,714,748,72,108],[4,1250,787,36,40],[2,1119,864,344,17],[2,1724,864,165,17],[2,221,865,199,16],[2,697,865,169,16],[3,223,881,90,98],[3,313,881,107,98],[3,697,881,106,98],[3,803,881,63,98],[3,1191,881,89,97],[3,1280,881,90,97],[3,1370,881,90,97],[3,1728,881,89,97],[0,109,1136,641,418],[2,173,1316,572,17],[3,279,1333,90,97],[3,369,1333,90,97],[3,459,1333,90,97],[3,549,1333,90,97]]],[3024,2160,[[1,2580,158,335,510],[1,2145,161,298,517],[1,1398,166,557,498],[4,1755,308,94,98],[4,2248,318,84,84],[4,2705,324,82,90],[1,1420,751,733,520],[1,2312,754,583,517],[4,1833,912,98,105],[4,2611,921,86,88],[1,2556,1376,361,518],[1,1311,1381,527,513],[1,2050,1381,388,513],[4,2648,1564,90,84],[4,1642,1568,96,82],[4,2138,1572,92,74]]]]}
+const get=id=>document.getElementById(id)
+  const project='https://github.com/COXIT-CO/CaseV-bench'
+  const drawing='6085f0a18fe17c5e1040a932e1f35fe741253c4f'
+  const models=['Claude Fable 5.1','Gemini 3.8 Flash','GPT-6 Astra']
+  const providers=['Anthropic','Google','OpenAI']
+  const number=n=>String(n).padStart(2,'0')
+  const runs=archive.runs
+  // The axis is fixed across all three snapshots, with zero at the centre.
+  function showScores() {
+    const run=runs[get('run').value]
+    const rows=get('results')
+    rows.replaceChildren()
+    const max=Math.max(...run.values.map(([,delta])=>Math.abs(delta)))
+    let highlight
+    for(const [index,[f1,delta]] of run.values.entries()) {
+      const row=document.createElement('tr')
+      const cell=(tag,value)=>{
+        const col=document.createElement(tag)
+        col.textContent=value
+        row.append(col)
+        return col
+      }
+      const label=cell('th',models[index])
+      label.scope='row'
+      const provider=document.createElement('span')
+      provider.textContent=providers[index]
+      label.append(provider)
+      cell('td',f1.toFixed(3))
+      cell('td',(delta<0?'−':'+')+Math.abs(delta).toFixed(3))
+      const plot=document.createElement('div')
+      plot.className='plot'
+      plot.setAttribute('aria-hidden','true')
+      const distance=100*delta/.24
+      plot.style.setProperty('--from',Math.min(50,50+distance)+'%')
+      plot.style.setProperty('--value',(50+distance)+'%')
+      plot.style.setProperty('--distance',Math.abs(distance)+'%')
+      plot.append(document.createElement('i'),document.createElement('b'))
+      cell('td','').append(plot)
+      if(Math.abs(delta)===max){
+        row.className='big'
+        highlight=models[index]+(delta<0?' fell ':' rose ')+max.toFixed(3)+' F1 points, the largest change this week.'
+      }
+      rows.append(row)
+    }
+    get('finding').textContent=highlight
+    get('source').href=project+'/blob/'+run.commit+'/README.md#weekly-results'
+  }
+  get('run').onchange=showScores
+  get('export').onclick=()=>{
+    const day=get('run').value
+    const run=runs[day]
+    const text=['date,model,f1_at_iou_0.5,delta_vs_previous_run,commit',
+      ...run.values.map(([v,d],i)=>['2026-11-'+day,archive.ids[i],v.toFixed(3),d.toFixed(3),run.commit].join(','))].join('\r\n')
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}))
+    a.download='casev-bench-2026-11-'+day+'.csv'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  showScores()
+
+  const svg=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag)
+  const categories=['Elevations','Floor plans','Countertops','Cabinets','Callouts']
+  let current=0
+  function map(root,index,selected=-1,small=false){
+    root.replaceChildren()
+    const [w,h,boxes]=archive.sheets[index]
+    root.setAttribute('viewBox','0 0 '+w+' '+h)
+    const sorted=boxes.toSorted((a,b)=>b[3]*b[4]-a[3]*a[4])
+    for(const [kind,x,y,width,height] of sorted) {
+      const r=svg('rect')
+      const match=selected===kind
+      const color=match?'#F08B21':selected>=0?'#857c76':kind<2?'#C2B7B0':'#E66B01'
+      const attrs={x,y,width,height,stroke:color,fill:color,
+        'fill-opacity':match?.55:selected>=0?.045:kind<2?.13:.68,
+        'stroke-width':small?w*.008:match?w*.002:w*.0013}
+      for(const [key,val] of Object.entries(attrs))r.setAttribute(key,val)
+      root.append(r)
+    }
+    if(!small)root.setAttribute('aria-label',(selected<0?'All annotations':categories[selected])+' on sheet '+number(index+1))
+  }
+  function display(index){
+    current=(index+archive.sheets.length)%archive.sheets.length
+    const id=number(current+1)
+    const boxes=archive.sheets[current][2]
+    get('sheet').textContent='Sheet '+id
+    const group=get('classes')
+    group.replaceChildren()
+    for (const [k,name] of ['All',...categories].entries()){
+      const n=k===0?boxes.length:boxes.filter(([i])=>i===k-1).length
+      if(!n)continue
+      const option=document.createElement('button')
+      option.type='button'
+      option.setAttribute('aria-pressed',String(k===0))
+      option.textContent=name+' ('+n+')'
+      option.onclick=()=>{
+        for (const entry of group.children)entry.setAttribute('aria-pressed',String(entry===option))
+        map(get('detail'),current,k-1)
+      }
+      group.append(option)
+    }
+    map(get('detail'),current)
+    get('original').href=project+'/blob/'+drawing+'/dataset/public/drawing.pdf#page='+(current+1)
+  }
+  archive.sheets.forEach(([, ,objects],index)=>{
+    const sheet=document.createElement('button')
+    sheet.type='button'
+    sheet.className='sheet'
+    const id=number(index+1)
+    sheet.setAttribute('aria-label','Inspect sheet '+id+' with '+objects.length+' reference boxes')
+    const drawing=svg('svg')
+    drawing.setAttribute('aria-hidden','true')
+    map(drawing,index,-1,true)
+    const info=document.createElement('span')
+    info.className='sheet-info'
+    const n=document.createElement('b')
+    n.textContent=id
+    info.append(n,objects.length+'')
+    sheet.append(drawing,info)
+    get('sheets').append(sheet)
+    sheet.onclick=()=>{
+      display(index)
+      get('viewer').showModal()
+    }
+  })
+  get('close').onclick=()=>get('viewer').close()
+  get('earlier').onclick=()=>display(current-1)
+  get('later').onclick=()=>display(current+1)
+</script>
+</body>
+</html>
